@@ -182,13 +182,50 @@ Same model: k = 2 gives +0.08 dB and k = 3 gives +0.10 dB (28.212 and 28.230 aga
 bigger lever is a model trained for the host, several times the size of v6p, which the local engine could not run in
 real time.
 
+## Maps as video (2026-11-16, offline)
+
+The maps of consecutive pairs look alike, and a JPEG per pair spends nothing on that. Here the maps of a whole
+sequence went through video encoders offline: the four flow planes as one 10-bit grayscale stream, the other six as an
+8-bit one, each plane scaled over its range in the clip, low delay (no B-frames, no lookahead, one keyframe), fixed
+quantizer. The network saw its input after the H.264 instruction stream, as a host does. Score: the middle frame
+rendered from the decoded maps against the real one, 120 pairs per clip.
+
+| maps | CS2, 60 fps | | natural, 30 fps | | anime, 12 fps | |
+|---|---:|---:|---:|---:|---:|---:|
+| | KB per pair | dB | KB per pair | dB | KB per pair | dB |
+| exact (f16) | 506 | 27.889 | 506 | 39.710 | 506 | 28.107 |
+| `j50.40` (the wire codec) | 13.8 | 27.862 | 13.2 | 39.697 | 13.7 | 28.098 |
+| HEVC, flow QP 12, others QP 22 | 8.5 | 27.865 | 14.0 | 39.709 | 9.2 | 28.102 |
+| HEVC, 12 / 32 | 5.4 | 27.842 | 5.5 | 39.714 | 5.8 | 28.095 |
+| HEVC, 17 / 32 | 3.7 | 27.823 | 4.2 | 39.714 | 4.1 | 28.087 |
+| AV1 (SVT-AV1 preset 10), 12 / 40 | 5.9 | 27.806 | 6.5 | 39.711 | 6.0 | 28.074 |
+
+- HEVC at 17 / 32 is 3.3 to 3.7 times smaller than `j50.40` for at most 0.04 dB: 6.6 Mbit/s of maps at 60 fps
+  become 1.8.
+- The gain is the prediction from the previous maps: HEVC with every frame a keyframe needs 12.7 KB for what
+  `j50.40` does in 14.4 (CS2 with exact inputs).
+- The flow needs more than 8 bits over a range that holds a whole clip: 8-bit H.264 (x264) reaches 27.77 dB at
+  6.5 KB and gains nothing from more bits, and 27.82 dB with a square-root curve costs 7.6 KB. Scaling every pair over its own range, as the
+  JPEG codec does, keeps the precision and loses the prediction (15 KB).
+- Coding the difference from the previous decoded maps with the same JPEG saves nothing (12.5 to 13.8 KB): the
+  difference of two smooth maps is not smooth, and nothing compensates the motion.
+- The first pair and every scene change cost 12 to 30 KB.
+
+What stands between this and the library is the encoder on the host (timings through ffmpeg on 120 pairs, rough).
+x265 is GPL. rav1e, the AV1 encoder in Rust, takes about 50 ms per pair at its fastest setting. SVT-AV1 is fast
+enough (about 5 ms per pair on several cores) and a C library to build; the GPU's own encoder (NVENC and its kin) costs the host's CPU nothing and ties the host to a
+vendor. A browser client decodes AV1 at 10 bits in software everywhere; HEVC only where the GPU does.
+
+Not covered: a range chosen without seeing the clip ahead (twice the clip's range costs about one quantizer step),
+the encoders' real cost inside a host that serves many clients, and any content beyond these three clips.
+
 ## Next
 
 1. **Browser client and lookahead: done** (above). Next: YouTube by hand, scene cuts (the host could flag them), a
    CORS reload for cross-origin videos like Framegen's, `wss://` (or WebTransport) for remote hosts.
 2. **Host-side decode on the GPU** (NVDEC, or I420 straight into the network input): 4.5 ms of CPU per frame today.
-3. **Maps as video.** The maps are smooth and change slowly from pair to pair; a video codec (HEVC / AV1, 10 bits
-   for the flow) should cut the 13 KB per pair several times.
+3. **Maps as video: measured below.** It cuts the maps 2.4 to 3.7 times, and no encoder that fits this library
+   does it in real time yet.
 4. **A host-sized model** (above), judged with the same harness against the engine and LSFG 3.1.
 
 ## Caveats
@@ -198,5 +235,3 @@ real time.
   on SlipStream output, although at 40 dB or more against the local engine nothing visible is expected to change.
 - The browser client is tested on local test pages only (plain files and Media Source with H.264, VP9 and AV1),
   not on YouTube itself.
-
-Raw reports: `results/2026-11-08/*.json` (bench output, one file per run).
