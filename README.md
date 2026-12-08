@@ -1,29 +1,33 @@
 <div align="center">
 
-![FlyHigh SlipStream](assets/banner.svg)
+<img src="assets/banner-light.svg#gh-light-mode-only" alt="FlyHigh SlipStream">
+<img src="assets/banner-dark.svg#gh-dark-mode-only" alt="FlyHigh SlipStream">
 
 **Frame generation split between a client and a GPU host.<br>Only instructions cross the wire, never a frame.**
 
-[![Status: experimental](https://img.shields.io/badge/status-experimental-f59e0b?style=flat-square)](docs/RESEARCH.md)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-3b82f6?style=flat-square)](LICENSE)
-[![Weights: CC BY-NC 4.0](https://img.shields.io/badge/weights-CC%20BY--NC%204.0-7c3aed?style=flat-square)](https://github.com/getflyhigh/flyhigh-engine/blob/main/models/WEIGHTS_LICENSE.md)
-[![Built on FlyHigh](https://img.shields.io/badge/built%20on-FlyHigh%20engine-19c37d?style=flat-square)](https://github.com/getflyhigh/flyhigh-engine)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-1c1c1f?style=flat-square&labelColor=57606a)](docs/RESEARCH.md)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-1c1c1f?style=flat-square&labelColor=57606a)](LICENSE)
+[![Weights: CC BY-NC 4.0](https://img.shields.io/badge/weights-CC%20BY--NC%204.0-1c1c1f?style=flat-square&labelColor=57606a)](https://github.com/getflyhigh/flyhigh-engine/blob/main/models/WEIGHTS_LICENSE.md)
+[![Built on FlyHigh](https://img.shields.io/badge/built%20on-FlyHigh%20Engine-1c1c1f?style=flat-square&labelColor=57606a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMi40MiAtNC41Nikgc2NhbGUoMS4wNjk4KSIgZmlsbD0iI0ZGRkZGRiI%2BPHBhdGggZD0iTTkxLjM2IDcuNTFMNi4wMCA4NC4wMEw0OC4wMSA2MS40OFoiLz48cGF0aCBmaWxsLW9wYWNpdHk9Ii40NSIgZD0iTTkyLjY0IDguNDlMNTEuOTkgNjQuNTJMNzAuMDAgOTQuMDBaIi8%2BPC9nPjwvc3ZnPg%3D%3D)](https://github.com/getflyhigh/flyhigh-engine)
 
 [**Quick start**](#quick-start) / [Host](#host) / [Client](#client) / [How it works](#how-it-works) /
 [Research notes](docs/RESEARCH.md) / [Security](#security)
 
-</div>
 
----
+<img src="assets/divider-light.svg#gh-light-mode-only" alt="">
+<img src="assets/divider-dark.svg#gh-dark-mode-only" alt="">
+
+</div>
 
 > **Experimental.** No releases yet and no stability promise: the API, the protocol and the codecs change as the
 > measurements say.
 
 <div align="center">
 
-![The client sends the host an H.264 stream of each frame's network input; the host sends back the motion maps; the client renders every in-between](assets/flow.svg)
+<img src="assets/flow-light.svg#gh-light-mode-only" alt="The client sends the host an H.264 stream of each frame's network input; the host sends back the motion maps; the client renders every in-between">
+<img src="assets/flow-dark.svg#gh-dark-mode-only" alt="The client sends the host an H.264 stream of each frame's network input; the host sends back the motion maps; the client renders every in-between">
 
-<sub>Grey: the source frames. Blue: generated on the client from the host's maps. No frame crosses the wire.</sub>
+<sub>No frame crosses the wire: the client renders every in-between from its own frames and the host's maps.</sub>
 
 </div>
 
